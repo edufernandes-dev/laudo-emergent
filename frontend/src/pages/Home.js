@@ -78,7 +78,7 @@ export default function Home() {
           <button
             onClick={() => navigate('/templates')}
             style={{
-              padding: '0.75rem',
+              padding: '0.75rem 1.5rem',
               borderRadius: '0.5rem',
               border: '2px solid #2563EB',
               backgroundColor: 'white',
@@ -94,7 +94,7 @@ export default function Home() {
             title='Gerenciar Templates'
           >
             <Settings size={20} />
-            <span style={{ display: 'none' }}>Templates</span>
+            <span>Templates</span>
           </button>
         </div>
 

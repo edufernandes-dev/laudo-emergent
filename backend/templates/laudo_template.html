@@ -134,35 +134,19 @@
     <!-- PREFÁCIO -->
     <div class="section">
         <h2>PREFÁCIO</h2>
-        <p>
-            Este laudo foi elaborado em conformidade com a <strong>Norma de Vistoria de Vizinhança</strong> estabelecida 
-            pelo IBAPE-SP (Instituto Brasileiro de Avaliações e Perícias de Engenharia de São Paulo) e 
-            <strong>NBR 13752</strong> da ABNT, que tratam da inspeção predial e vistoria de vizinhança.
-        </p>
-        <p>
-            O documento visa registrar as condições atuais dos imóveis confrontantes antes do início das obras, 
-            servindo como referência técnica e documental para todas as partes envolvidas.
-        </p>
+        <p>{{ prefacio }}</p>
     </div>
 
     <!-- OBJETIVO -->
     <div class="section">
         <h2>OBJETIVO</h2>
-        <p>
-            O presente laudo tem como objetivo documentar visualmente e descritivamente o estado de conservação 
-            dos imóveis lindeiros ao local onde será realizada a obra de {{ imovel_motivo.finalidade_obra }}, 
-            estabelecendo um registro das condições pré-existentes antes do início das atividades.
-        </p>
+        <p>{{ objetivo }}</p>
     </div>
 
     <!-- CONSIDERAÇÕES GERAIS -->
     <div class="section">
         <h2>CONSIDERAÇÕES GERAIS</h2>
-        <p>
-            Este laudo tem a função <strong>EXCLUSIVA</strong> de atestar o estado de conservação dos imóveis 
-            confrontantes <strong>ANTES</strong> do início das obras. Trata-se de um documento de caráter 
-            descritivo e documental, não incluindo recomendações de reparos ou avaliação de estabilidade estrutural.
-        </p>
+        <p>{{ consideracoes_gerais }}</p>
     </div>
 
     <!-- IDENTIFICAÇÃO -->
@@ -213,13 +197,7 @@
     <!-- DIRETRIZES -->
     <div class="section">
         <h2>3. DIRETRIZES E PROCEDIMENTOS ADOTADOS</h2>
-        <p>A vistoria foi realizada através de inspeção visual e não-destrutiva, compreendendo:</p>
-        <ul>
-            <li>Análise visual das áreas de divisa e elementos construtivos visíveis;</li>
-            <li>Registro fotográfico detalhado das condições observadas;</li>
-            <li>Identificação de patologias aparentes, fissuras, trincas e manifestações patológicas;</li>
-            <li>Documentação das condições gerais de conservação dos imóveis confrontantes.</li>
-        </ul>
+        <p>{{ diretrizes }}</p>
     </div>
 
     <!-- IMÓVEIS CONFRONTANTES -->
@@ -282,10 +260,7 @@
         </p>
 
         <h4>Limitações da Vistoria</h4>
-        <p>
-            A vistoria realizada foi de caráter visual e não-destrutivo. Este laudo não substitui avaliações 
-            estruturais especializadas nem constitui proposta de intervenção ou reparo.
-        </p>
+        <p>{{ consideracoes_finais }}</p>
 
         <h4>Responsável Técnico da Vistoria</h4>
         <div class="info-block">

@@ -1,7 +1,10 @@
-import { Camera, Upload, X } from 'lucide-react';
+import { useState } from 'react';
+import { Camera, Upload, X, Edit } from 'lucide-react';
 import { toast } from 'sonner';
+import PhotoEditor from './PhotoEditor';
 
 export default function PhotoUpload({ photos, onChange }) {
+  const [editingIndex, setEditingIndex] = useState(null);
   const handleFileSelect = async (e) => {
     const files = Array.from(e.target.files);
     
@@ -41,8 +44,26 @@ export default function PhotoUpload({ photos, onChange }) {
     onChange(updatedPhotos);
   };
 
+  const handleEditSave = (editedImageData) => {
+    const updatedPhotos = [...photos];
+    updatedPhotos[editingIndex] = {
+      ...updatedPhotos[editingIndex],
+      image_data: editedImageData
+    };
+    onChange(updatedPhotos);
+    setEditingIndex(null);
+    toast.success('Foto editada com sucesso!');
+  };
+
   return (
     <div>
+      {editingIndex !== null && (
+        <PhotoEditor
+          imageData={photos[editingIndex].image_data}
+          onSave={handleEditSave}
+          onClose={() => setEditingIndex(null)}
+        />
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.5rem' }}>
         <label className='btn-primary' style={{ cursor: 'pointer' }} data-testid='camera-upload-btn'>
           <Camera size={20} />
@@ -96,6 +117,30 @@ export default function PhotoUpload({ photos, onChange }) {
                 </button>
               </div>
               <div style={{ padding: '1rem' }}>
+                <div style={{ marginBottom: '0.75rem', display: 'flex', gap: '0.5rem' }}>
+                  <button
+                    onClick={() => setEditingIndex(index)}
+                    style={{
+                      flex: 1,
+                      padding: '0.75rem',
+                      backgroundColor: '#2563EB',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '0.5rem',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.5rem',
+                      fontWeight: '600',
+                      fontSize: '0.875rem'
+                    }}
+                    data-testid={`edit-photo-${index}`}
+                  >
+                    <Edit size={16} />
+                    Editar Foto
+                  </button>
+                </div>
                 <div style={{ marginBottom: '0.75rem' }}>
                   <label className='label'>Título da Imagem</label>
                   <input

@@ -67,3 +67,23 @@ class LaudoResponse(BaseModel):
     data_vistoria: str
     created_at: str
     updated_at: str
+
+class Template(BaseModel):
+    id: str
+    name: str
+    prefacio: str
+    objetivo: str
+    consideracoes_gerais: str
+    diretrizes: str
+    consideracoes_finais: str
+    created_at: str
+    is_default: bool = False
+
+class TemplateCreate(BaseModel):
+    name: str
+    prefacio: str
+    objetivo: str
+    consideracoes_gerais: str
+    diretrizes: str
+    consideracoes_finais: str
+    is_default: bool = False

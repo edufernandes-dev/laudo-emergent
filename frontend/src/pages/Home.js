@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { FileText, Plus, Trash2, Eye, Calendar } from 'lucide-react';
+import { FileText, Plus, Trash2, Eye, Calendar, Settings } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -67,7 +67,7 @@ export default function Home() {
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
           <FileText size={40} color='#2563EB' />
-          <div>
+          <div style={{ flex: 1 }}>
             <h1 style={{ fontSize: '1.875rem', fontWeight: '700', color: '#111827', margin: 0 }}>
               Laudos de Vistoria
             </h1>
@@ -75,6 +75,27 @@ export default function Home() {
               Gerador de laudos cautelares de vizinhança
             </p>
           </div>
+          <button
+            onClick={() => navigate('/templates')}
+            style={{
+              padding: '0.75rem',
+              borderRadius: '0.5rem',
+              border: '2px solid #2563EB',
+              backgroundColor: 'white',
+              color: '#2563EB',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontWeight: '600',
+              fontSize: '0.875rem'
+            }}
+            data-testid='templates-btn'
+            title='Gerenciar Templates'
+          >
+            <Settings size={20} />
+            <span style={{ display: 'none' }}>Templates</span>
+          </button>
         </div>
 
         <button

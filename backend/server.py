@@ -1,15 +1,16 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
 from datetime import datetime, timezone
+import uuid
 
+from models import LaudoCreate, LaudoResponse, Laudo
+from pdf_generator import generate_pdf
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +26,94 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
-
-# Add your routes to the router instead of directly to app
+# Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Laudo API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/laudos", response_model=LaudoResponse)
+async def create_laudo(laudo: LaudoCreate):
+    """Create a new laudo"""
+    laudo_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    laudo_dict = laudo.model_dump()
+    laudo_dict['id'] = laudo_id
+    laudo_dict['created_at'] = now.isoformat()
+    laudo_dict['updated_at'] = now.isoformat()
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.laudos.insert_one(laudo_dict)
+    
+    return laudo_dict
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/laudos/{laudo_id}", response_model=LaudoResponse)
+async def get_laudo(laudo_id: str):
+    """Get a laudo by ID"""
+    laudo = await db.laudos.find_one({"id": laudo_id}, {"_id": 0})
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not laudo:
+        raise HTTPException(status_code=404, detail="Laudo not found")
     
-    return status_checks
+    return laudo
+
+@api_router.put("/laudos/{laudo_id}", response_model=LaudoResponse)
+async def update_laudo(laudo_id: str, laudo: LaudoCreate):
+    """Update a laudo"""
+    existing = await db.laudos.find_one({"id": laudo_id}, {"_id": 0})
+    
+    if not existing:
+        raise HTTPException(status_code=404, detail="Laudo not found")
+    
+    laudo_dict = laudo.model_dump()
+    laudo_dict['id'] = laudo_id
+    laudo_dict['created_at'] = existing['created_at']
+    laudo_dict['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    await db.laudos.replace_one({"id": laudo_id}, laudo_dict)
+    
+    return laudo_dict
+
+@api_router.delete("/laudos/{laudo_id}")
+async def delete_laudo(laudo_id: str):
+    """Delete a laudo"""
+    result = await db.laudos.delete_one({"id": laudo_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Laudo not found")
+    
+    return {"message": "Laudo deleted successfully"}
+
+@api_router.get("/laudos")
+async def list_laudos():
+    """List all laudos (limited info)"""
+    laudos = await db.laudos.find(
+        {},
+        {"_id": 0, "id": 1, "imovel_motivo.address": 1, "data_vistoria": 1, "created_at": 1}
+    ).to_list(100)
+    
+    return laudos
+
+@api_router.post("/laudos/{laudo_id}/generate-pdf")
+async def generate_laudo_pdf(laudo_id: str):
+    """Generate PDF for a laudo"""
+    laudo = await db.laudos.find_one({"id": laudo_id}, {"_id": 0})
+    
+    if not laudo:
+        raise HTTPException(status_code=404, detail="Laudo not found")
+    
+    try:
+        pdf_bytes = generate_pdf(laudo)
+        
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f"attachment; filename=laudo_{laudo_id}.pdf"
+            }
+        )
+    except Exception as e:
+        logging.error(f"Error generating PDF: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error generating PDF: {str(e)}")
 
 # Include the router in the main app
 app.include_router(api_router)

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laudo de Vistoria Cautelar de Vizinhança</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .cover-page {
+            text-align: center;
+            padding-top: 8cm;
+            page-break-after: always;
+        }
+        
+        .cover-page h1 {
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 1cm;
+            color: #2563EB;
+        }
+        
+        .cover-page .subtitle {
+            font-size: 14pt;
+            margin-bottom: 3cm;
+        }
+        
+        .cover-page .info {
+            font-size: 12pt;
+            line-height: 2;
+        }
+        
+        h2 {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #2563EB;
+            margin-top: 1.5cm;
+            margin-bottom: 0.5cm;
+            border-bottom: 2px solid #2563EB;
+            padding-bottom: 0.2cm;
+        }
+        
+        h3 {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #374151;
+            margin-top: 1cm;
+            margin-bottom: 0.4cm;
+        }
+        
+        h4 {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #6B7280;
+            margin-top: 0.8cm;
+            margin-bottom: 0.3cm;
+        }
+        
+        .section {
+            margin-bottom: 1.5cm;
+        }
+        
+        .info-block {
+            margin-bottom: 0.5cm;
+            padding-left: 0.5cm;
+        }
+        
+        .info-block strong {
+            color: #111827;
+        }
+        
+        .photo-container {
+            text-align: center;
+            margin: 1cm 0;
+            page-break-inside: avoid;
+        }
+        
+        .photo-container img {
+            max-width: 100%;
+            max-height: 12cm;
+            border: 1px solid #ccc;
+        }
+        
+        .photo-caption {
+            font-weight: bold;
+            margin-top: 0.3cm;
+            font-size: 10pt;
+            color: #374151;
+        }
+        
+        .photo-observation {
+            text-align: justify;
+            margin-top: 0.3cm;
+            font-size: 10pt;
+            padding: 0 1cm;
+            color: #6B7280;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+        
+        ul {
+            margin-left: 1cm;
+        }
+        
+        li {
+            margin-bottom: 0.3cm;
+        }
+    </style>
+</head>
+<body>
+    <!-- CAPA -->
+    <div class="cover-page">
+        <h1>LAUDO DE VISTORIA CAUTELAR DE VIZINHANÇA</h1>
+        <div class="subtitle">{{ imovel_motivo.address }}</div>
+        <div class="info">
+            <p><strong>Preparado por:</strong> {{ contratada.responsible_name }}</p>
+            <p><strong>CREA:</strong> {{ contratada.crea }}</p>
+            <p><strong>Data:</strong> {{ data_vistoria }}</p>
+        </div>
+    </div>
+
+    <!-- PREFÁCIO -->
+    <div class="section">
+        <h2>PREFÁCIO</h2>
+        <p>
+            Este laudo foi elaborado em conformidade com a <strong>Norma de Vistoria de Vizinhança</strong> estabelecida 
+            pelo IBAPE-SP (Instituto Brasileiro de Avaliações e Perícias de Engenharia de São Paulo) e 
+            <strong>NBR 13752</strong> da ABNT, que tratam da inspeção predial e vistoria de vizinhança.
+        </p>
+        <p>
+            O documento visa registrar as condições atuais dos imóveis confrontantes antes do início das obras, 
+            servindo como referência técnica e documental para todas as partes envolvidas.
+        </p>
+    </div>
+
+    <!-- OBJETIVO -->
+    <div class="section">
+        <h2>OBJETIVO</h2>
+        <p>
+            O presente laudo tem como objetivo documentar visualmente e descritivamente o estado de conservação 
+            dos imóveis lindeiros ao local onde será realizada a obra de {{ imovel_motivo.finalidade_obra }}, 
+            estabelecendo um registro das condições pré-existentes antes do início das atividades.
+        </p>
+    </div>
+
+    <!-- CONSIDERAÇÕES GERAIS -->
+    <div class="section">
+        <h2>CONSIDERAÇÕES GERAIS</h2>
+        <p>
+            Este laudo tem a função <strong>EXCLUSIVA</strong> de atestar o estado de conservação dos imóveis 
+            confrontantes <strong>ANTES</strong> do início das obras. Trata-se de um documento de caráter 
+            descritivo e documental, não incluindo recomendações de reparos ou avaliação de estabilidade estrutural.
+        </p>
+    </div>
+
+    <!-- IDENTIFICAÇÃO -->
+    <div class="section">
+        <h2>1. IDENTIFICAÇÃO</h2>
+        
+        <h3>1.1 Identificação do Contratante</h3>
+        <div class="info-block">
+            <p><strong>Nome/Razão Social:</strong> {{ contratante.name }}</p>
+            <p><strong>CNPJ:</strong> {{ contratante.cnpj }}</p>
+            <p><strong>Endereço:</strong> {{ contratante.address }}</p>
+        </div>
+
+        <h3>1.2 Identificação da Contratada</h3>
+        <div class="info-block">
+            <p><strong>Empresa:</strong> {{ contratada.name }}</p>
+            <p><strong>Endereço:</strong> {{ contratada.address }}</p>
+            <p><strong>Responsável Técnico:</strong> {{ contratada.responsible_name }}</p>
+            <p><strong>CREA:</strong> {{ contratada.crea }}</p>
+        </div>
+
+        <h3>1.3 Imóvel Motivo do Laudo</h3>
+        <div class="info-block">
+            <p><strong>Endereço:</strong> {{ imovel_motivo.address }}</p>
+            <p><strong>Tipologia:</strong> {{ imovel_motivo.tipologia }}</p>
+            <p><strong>Padrão Construtivo:</strong> {{ imovel_motivo.padrao_construtivo }}</p>
+            <p><strong>Situação Atual:</strong> {{ imovel_motivo.situacao_atual }}</p>
+            <p><strong>Finalidade da Obra:</strong> {{ imovel_motivo.finalidade_obra }}</p>
+        </div>
+    </div>
+
+    <!-- FOTOS DE LOCALIZAÇÃO -->
+    {% if localization_photos %}
+    <div class="section">
+        <h2>2. GEORREFERENCIAMENTO E LOCALIZAÇÃO</h2>
+        {% for photo in localization_photos %}
+        <div class="photo-container">
+            <img src="data:image/jpeg;base64,{{ photo.image_data }}" alt="{{ photo.title }}">
+            <div class="photo-caption">Figura {{ photo.figure_number }} - {{ photo.title }}</div>
+            {% if photo.observations %}
+            <div class="photo-observation">{{ photo.observations }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- DIRETRIZES -->
+    <div class="section">
+        <h2>3. DIRETRIZES E PROCEDIMENTOS ADOTADOS</h2>
+        <p>A vistoria foi realizada através de inspeção visual e não-destrutiva, compreendendo:</p>
+        <ul>
+            <li>Análise visual das áreas de divisa e elementos construtivos visíveis;</li>
+            <li>Registro fotográfico detalhado das condições observadas;</li>
+            <li>Identificação de patologias aparentes, fissuras, trincas e manifestações patológicas;</li>
+            <li>Documentação das condições gerais de conservação dos imóveis confrontantes.</li>
+        </ul>
+    </div>
+
+    <!-- IMÓVEIS CONFRONTANTES -->
+    <div class="section">
+        <h2>4. IMÓVEIS CONFRONTANTES</h2>
+        <p>Foram vistoriados os seguintes imóveis confrontantes:</p>
+        <ul>
+        {% for confrontante in confrontantes %}
+            <li>Confrontante {{ loop.index }} - {{ confrontante.name }} ({{ confrontante.position }})</li>
+        {% endfor %}
+        </ul>
+    </div>
+
+    {% for confrontante in confrontantes %}
+    <div class="section">
+        <h3>4.{{ loop.index }} Imóvel Confrontante {{ loop.index }} - {{ confrontante.name }}</h3>
+        
+        <div class="info-block">
+            <p><strong>Nome/Estabelecimento:</strong> {{ confrontante.name }}</p>
+            <p><strong>Endereço:</strong> {{ confrontante.address }}</p>
+            {% if confrontante.cnpj %}
+            <p><strong>CNPJ:</strong> {{ confrontante.cnpj }}</p>
+            {% endif %}
+            {% if confrontante.contact %}
+            <p><strong>Contato:</strong> {{ confrontante.contact }}</p>
+            {% endif %}
+            <p><strong>Tipologia:</strong> {{ confrontante.tipologia }}</p>
+            <p><strong>Ocupação:</strong> {{ confrontante.ocupacao }}</p>
+            <p><strong>Padrão Construtivo:</strong> {{ confrontante.padrao_construtivo }}</p>
+            <p><strong>Posição:</strong> {{ confrontante.position }}</p>
+        </div>
+
+        <h4>Condições Observadas:</h4>
+        <div class="info-block">
+            <p>{{ confrontante.condicoes_observadas }}</p>
+        </div>
+
+        {% if confrontante.photos %}
+        <h4>4.{{ loop.index }}.1 Relatório Fotográfico</h4>
+        {% for photo in confrontante.photos %}
+        <div class="photo-container">
+            <img src="data:image/jpeg;base64,{{ photo.image_data }}" alt="{{ photo.title }}">
+            <div class="photo-caption">Figura {{ photo.figure_number }} - {{ photo.title }}</div>
+            {% if photo.observations %}
+            <div class="photo-observation">{{ photo.observations }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- CONSIDERAÇÕES FINAIS -->
+    <div class="section">
+        <h2>5. CONSIDERAÇÕES FINAIS</h2>
+        
+        <h4>Finalidade da Vistoria</h4>
+        <p>
+            Registro documental das condições pré-existentes dos imóveis confrontantes antes do início das obras.
+        </p>
+
+        <h4>Limitações da Vistoria</h4>
+        <p>
+            A vistoria realizada foi de caráter visual e não-destrutivo. Este laudo não substitui avaliações 
+            estruturais especializadas nem constitui proposta de intervenção ou reparo.
+        </p>
+
+        <h4>Responsável Técnico da Vistoria</h4>
+        <div class="info-block">
+            <p><strong>Nome:</strong> {{ contratada.responsible_name }}</p>
+            <p><strong>CREA:</strong> {{ contratada.crea }}</p>
+        </div>
+
+        <h4>Data da Vistoria</h4>
+        <p>{{ data_vistoria }}</p>
+
+        <div style="margin-top: 3cm; text-align: center;">
+            <p>_____________________________________________</p>
+            <p><strong>{{ contratada.responsible_name }}</strong></p>
+            <p>{{ contratada.crea }}</p>
+        </div>
+    </div>
+</body>
+</html>

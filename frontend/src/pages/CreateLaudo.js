@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, Save, Camera, X, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Save, Camera, X, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import StepIndicator from '@/components/StepIndicator';
 import PhotoUpload from '@/components/PhotoUpload';
@@ -121,6 +121,28 @@ export default function CreateLaudo() {
       [field]: value
     };
     updateFormData('confrontantes', newConfrontantes);
+  };
+
+  const copyConfrontante = (sourceIndex) => {
+    if (currentConfrontante >= formData.confrontantes.length - 1) {
+      toast.error('Não há próximo confrontante para copiar');
+      return;
+    }
+
+    const source = formData.confrontantes[sourceIndex];
+    const targetIndex = currentConfrontante + 1;
+    
+    const newConfrontantes = [...formData.confrontantes];
+    newConfrontantes[targetIndex] = {
+      ...source,
+      name: '',
+      address: '',
+      photos: []
+    };
+    
+    updateFormData('confrontantes', newConfrontantes);
+    setCurrentConfrontante(targetIndex);
+    toast.success('Dados copiados para o próximo confrontante!');
   };
 
   const nextStep = () => {
@@ -388,9 +410,34 @@ export default function CreateLaudo() {
                 </div>
 
                 <div style={{ border: '2px solid #E5E7EB', borderRadius: '0.75rem', padding: '1.5rem' }}>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#111827', marginBottom: '1.5rem' }}>
-                    Confrontante {currentConfrontante + 1}
-                  </h3>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#111827', margin: 0 }}>
+                      Confrontante {currentConfrontante + 1}
+                    </h3>
+                    {currentConfrontante < formData.confrontantes.length - 1 && (
+                      <button
+                        onClick={() => copyConfrontante(currentConfrontante)}
+                        style={{
+                          padding: '0.5rem 1rem',
+                          borderRadius: '0.5rem',
+                          border: '2px solid #10B981',
+                          backgroundColor: 'white',
+                          color: '#10B981',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          fontWeight: '600',
+                          fontSize: '0.875rem'
+                        }}
+                        data-testid='copy-confrontante-btn'
+                        title='Copiar dados para o próximo confrontante'
+                      >
+                        <Copy size={16} />
+                        Copiar para próximo
+                      </button>
+                    )}
+                  </div>
 
                   <div style={{ marginBottom: '1rem' }}>
                     <label className='label'>Nome/Estabelecimento</label>

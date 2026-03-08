@@ -11,6 +11,8 @@ export default function Home() {
   const navigate = useNavigate();
   const [laudos, setLaudos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterDate, setFilterDate] = useState('');
 
   useEffect(() => {
     loadLaudos();
@@ -62,6 +64,16 @@ export default function Home() {
     }
   };
 
+  const filteredLaudos = laudos.filter(laudo => {
+    const matchesSearch = !searchTerm || 
+      laudo.imovel_motivo?.address?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      laudo.contratante?.name?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesDate = !filterDate || laudo.data_vistoria === filterDate;
+    
+    return matchesSearch && matchesDate;
+  });
+
   return (
     <div className='container-app'>
       <div style={{ marginBottom: '2rem' }}>
@@ -106,6 +118,28 @@ export default function Home() {
           <Plus size={20} />
           Criar Novo Laudo
         </button>
+
+        {/* Search and Filters */}
+        {laudos.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '1rem' }}>
+            <input
+              type='text'
+              placeholder='Buscar por endereço ou contratante...'
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className='input-field'
+              data-testid='search-input'
+            />
+            <input
+              type='date'
+              placeholder='Filtrar por data'
+              value={filterDate}
+              onChange={(e) => setFilterDate(e.target.value)}
+              className='input-field'
+              data-testid='filter-date-input'
+            />
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -121,9 +155,14 @@ export default function Home() {
       ) : (
         <div>
           <h2 style={{ fontSize: '1.25rem', fontWeight: '600', color: '#374151', marginBottom: '1rem' }}>
-            Laudos Salvos
+            Laudos Salvos {filteredLaudos.length !== laudos.length && `(${filteredLaudos.length} de ${laudos.length})`}
           </h2>
-          {laudos.map((laudo) => (
+          {filteredLaudos.length === 0 ? (
+            <div className='card' style={{ textAlign: 'center', padding: '2rem' }}>
+              <p style={{ color: '#6B7280' }}>Nenhum laudo encontrado com os filtros aplicados</p>
+            </div>
+          ) : (
+            filteredLaudos.map((laudo) => (
             <div key={laudo.id} className='card' data-testid={`laudo-item-${laudo.id}`}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1rem' }}>
                 <div style={{ flex: 1 }}>
@@ -166,7 +205,8 @@ export default function Home() {
                 </button>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
       )}
     </div>

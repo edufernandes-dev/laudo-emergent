@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Pencil, Square, Circle, ArrowRight, Eraser, Check } from 'lucide-react';
+import { X, Pencil, Square, Circle, ArrowRight, Eraser, Check, Minus, Type, Hash, Undo2, Redo2, ZoomIn, ZoomOut, Sun, Contrast } from 'lucide-react';
 
 const COLORS = [
   { name: 'Azul', value: '#2563EB' },
@@ -11,18 +11,42 @@ const COLORS = [
 const TOOLS = [
   { name: 'arrow', icon: ArrowRight, label: 'Seta' },
   { name: 'rectangle', icon: Square, label: 'Retângulo' },
-  { name: 'circle', icon: Circle, label: 'Círculo' }
+  { name: 'circle', icon: Circle, label: 'Círculo' },
+  { name: 'line', icon: Minus, label: 'Linha' },
+  { name: 'polygon', icon: Pencil, label: 'Polígono' },
+  { name: 'text', icon: Type, label: 'Texto' },
+  { name: 'number', icon: Hash, label: 'Número' }
+];
+
+const LINE_WIDTHS = [
+  { name: 'Fina', value: 2 },
+  { name: 'Média', value: 4 },
+  { name: 'Grossa', value: 6 }
 ];
 
 export default function PhotoEditor({ imageData, onSave, onClose }) {
   const canvasRef = useRef(null);
+  const containerRef = useRef(null);
   const [ctx, setCtx] = useState(null);
   const [selectedTool, setSelectedTool] = useState('arrow');
   const [selectedColor, setSelectedColor] = useState('#DC2626');
+  const [lineWidth, setLineWidth] = useState(4);
   const [isDrawing, setIsDrawing] = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
   const [annotations, setAnnotations] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [historyIndex, setHistoryIndex] = useState(-1);
   const [image, setImage] = useState(null);
+  const [polygonPoints, setPolygonPoints] = useState([]);
+  const [textInput, setTextInput] = useState('');
+  const [textPosition, setTextPosition] = useState(null);
+  const [numberCounter, setNumberCounter] = useState(1);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isPanning, setIsPanning] = useState(false);
+  const [lastPanPoint, setLastPanPoint] = useState({ x: 0, y: 0 });
+  const [brightness, setBrightness] = useState(100);
+  const [contrast, setContrast] = useState(100);
 
   useEffect(() => {
     const canvas = canvasRef.current;

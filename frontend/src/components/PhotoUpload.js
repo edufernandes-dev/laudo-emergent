@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Camera, Upload, X, Edit } from 'lucide-react';
 import { toast } from 'sonner';
-import PhotoEditor from './PhotoEditor';
+import PhotoEditorAdvanced from './PhotoEditorAdvanced';
+import ObservationsLibrary from './ObservationsLibrary';
 
 export default function PhotoUpload({ photos, onChange }) {
   const [editingIndex, setEditingIndex] = useState(null);
@@ -58,7 +59,7 @@ export default function PhotoUpload({ photos, onChange }) {
   return (
     <div>
       {editingIndex !== null && (
-        <PhotoEditor
+        <PhotoEditorAdvanced
           imageData={photos[editingIndex].image_data}
           onSave={handleEditSave}
           onClose={() => setEditingIndex(null)}
@@ -154,6 +155,10 @@ export default function PhotoUpload({ photos, onChange }) {
                 </div>
                 <div>
                   <label className='label'>Observações</label>
+                  <ObservationsLibrary
+                    currentValue={photo.observations}
+                    onSelect={(obs) => updatePhoto(index, 'observations', obs)}
+                  />
                   <textarea
                     className='textarea-field'
                     placeholder='Descreva o que aparece na foto...'

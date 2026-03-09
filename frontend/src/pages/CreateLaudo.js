@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, Save, Camera, X, Check, Copy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Save, Camera, X, Check, Copy, Download, FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import StepIndicator from '@/components/StepIndicator';
 import PhotoUpload from '@/components/PhotoUpload';
@@ -624,10 +624,10 @@ export default function CreateLaudo() {
               Laudo Pronto!
             </h2>
             <p style={{ color: '#6B7280', fontSize: '1rem', marginBottom: '2rem' }}>
-              Salve o laudo e gere o PDF para finalizar
+              Salve o laudo e gere os documentos finais
             </p>
 
-            <div style={{ display: 'grid', gap: '1rem', maxWidth: '400px', margin: '0 auto' }}>
+            <div style={{ display: 'grid', gap: '1rem', maxWidth: '500px', margin: '0 auto' }}>
               <button
                 onClick={saveLaudo}
                 disabled={saving}
@@ -639,31 +639,83 @@ export default function CreateLaudo() {
               </button>
 
               {id && (
-                <button
-                  onClick={async () => {
-                    try {
-                      const response = await axios.post(`${API}/laudos/${id}/generate-pdf`, {}, {
-                        responseType: 'blob'
-                      });
-                      const url = window.URL.createObjectURL(new Blob([response.data]));
-                      const link = document.createElement('a');
-                      link.href = url;
-                      link.setAttribute('download', `laudo_${id}.pdf`);
-                      document.body.appendChild(link);
-                      link.click();
-                      link.remove();
-                      toast.success('PDF gerado com sucesso!');
-                    } catch (error) {
-                      console.error('Erro ao gerar PDF:', error);
-                      toast.error('Erro ao gerar PDF');
-                    }
-                  }}
-                  className='btn-outline'
-                  data-testid='generate-pdf-final-btn'
-                >
-                  <Camera size={20} />
-                  Gerar PDF
-                </button>
+                <>
+                  <button
+                    onClick={async () => {
+                      try {
+                        const response = await axios.post(`${API}/laudos/${id}/generate-pdf`, {}, {
+                          responseType: 'blob'
+                        });
+                        const url = window.URL.createObjectURL(new Blob([response.data]));
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.setAttribute('download', `laudo_${id}.pdf`);
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        toast.success('PDF gerado com sucesso!');
+                      } catch (error) {
+                        console.error('Erro ao gerar PDF:', error);
+                        toast.error('Erro ao gerar PDF');
+                      }
+                    }}
+                    style={{
+                      padding: '1rem 2rem',
+                      borderRadius: '0.5rem',
+                      backgroundColor: '#2563EB',
+                      color: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.5rem'
+                    }}
+                    data-testid='generate-pdf-final-btn'
+                  >
+                    <FileText size={20} />
+                    Baixar PDF
+                  </button>
+
+                  <button
+                    onClick={async () => {
+                      try {
+                        const response = await axios.post(`${API}/laudos/${id}/generate-docx`, {}, {
+                          responseType: 'blob'
+                        });
+                        const url = window.URL.createObjectURL(new Blob([response.data]));
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.setAttribute('download', `laudo_${id}.docx`);
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        toast.success('DOCX gerado com sucesso!');
+                      } catch (error) {
+                        console.error('Erro ao gerar DOCX:', error);
+                        toast.error('Erro ao gerar DOCX');
+                      }
+                    }}
+                    style={{
+                      padding: '1rem 2rem',
+                      borderRadius: '0.5rem',
+                      backgroundColor: '#10B981',
+                      color: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
+                      fontWeight: '600',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.5rem'
+                    }}
+                    data-testid='generate-docx-final-btn'
+                  >
+                    <Download size={20} />
+                    Baixar Word (.docx)
+                  </button>
+                </>
               )}
             </div>
           </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Camera, Upload, X, Edit } from 'lucide-react';
 import { toast } from 'sonner';
-import PhotoEditorAdvanced from './PhotoEditorAdvanced';
+import PhotoEditorInteractive from './PhotoEditorInteractive';
 import ObservationsLibrary from './ObservationsLibrary';
 
 export default function PhotoUpload({ photos, onChange }) {
@@ -59,7 +59,7 @@ export default function PhotoUpload({ photos, onChange }) {
   return (
     <div>
       {editingIndex !== null && (
-        <PhotoEditorAdvanced
+        <PhotoEditorInteractive
           imageData={photos[editingIndex].image_data}
           onSave={handleEditSave}
           onClose={() => setEditingIndex(null)}

@@ -11,6 +11,7 @@ import uuid
 
 from models import LaudoCreate, LaudoResponse, Laudo, Template, TemplateCreate
 from pdf_generator import generate_pdf
+from docx_generator import generate_docx
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -120,6 +121,38 @@ async def generate_laudo_pdf(laudo_id: str, template_id: str = None):
     except Exception as e:
         logging.error(f"Error generating PDF: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error generating PDF: {str(e)}")
+
+@api_router.post("/laudos/{laudo_id}/generate-docx")
+async def generate_laudo_docx(laudo_id: str, template_id: str = None):
+    """Generate DOCX for a laudo"""
+    laudo = await db.laudos.find_one({"id": laudo_id}, {"_id": 0})
+    
+    if not laudo:
+        raise HTTPException(status_code=404, detail="Laudo not found")
+    
+    # Get template if specified, otherwise use default
+    if template_id:
+        template = await db.templates.find_one({"id": template_id}, {"_id": 0})
+    else:
+        template = await db.templates.find_one({"is_default": True}, {"_id": 0})
+    
+    try:
+        # Assign figure numbers before generating
+        from pdf_generator import assign_figure_numbers
+        laudo = assign_figure_numbers(laudo)
+        
+        docx_bytes = generate_docx(laudo, template)
+        
+        return Response(
+            content=docx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": f"attachment; filename=laudo_{laudo_id}.docx"
+            }
+        )
+    except Exception as e:
+        logging.error(f"Error generating DOCX: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Error generating DOCX: {str(e)}")
 
 # Template endpoints
 @api_router.get("/templates")

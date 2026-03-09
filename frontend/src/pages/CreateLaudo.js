@@ -34,12 +34,34 @@ export default function CreateLaudo() {
 
   const [numConfrontantes, setNumConfrontantes] = useState(1);
   const [currentConfrontante, setCurrentConfrontante] = useState(0);
+  const [autoSaveTimeout, setAutoSaveTimeout] = useState(null);
+  const [lastSaved, setLastSaved] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (id) {
       loadLaudo();
     }
   }, [id]);
+
+  // Auto-save effect
+  useEffect(() => {
+    if (!id || !formData.contratante.name) return; // Only auto-save existing laudos with some data
+
+    if (autoSaveTimeout) {
+      clearTimeout(autoSaveTimeout);
+    }
+
+    const timeout = setTimeout(async () => {
+      await autoSave();
+    }, 3000); // Save 3 seconds after last change
+
+    setAutoSaveTimeout(timeout);
+
+    return () => {
+      if (timeout) clearTimeout(timeout);
+    };
+  }, [formData]);
 
   const loadLaudo = async () => {
     try {
@@ -63,11 +85,26 @@ export default function CreateLaudo() {
         toast.success('Laudo criado com sucesso!');
         navigate(`/edit/${response.data.id}`);
       }
+      setLastSaved(new Date());
     } catch (error) {
       console.error('Erro ao salvar laudo:', error);
       toast.error('Erro ao salvar laudo');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const autoSave = async () => {
+    if (!id || isSaving) return;
+    
+    setIsSaving(true);
+    try {
+      await axios.put(`${API}/laudos/${id}`, formData);
+      setLastSaved(new Date());
+    } catch (error) {
+      console.error('Erro no auto-save:', error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -184,7 +221,19 @@ export default function CreateLaudo() {
         <h1 style={{ fontSize: '1.875rem', fontWeight: '700', color: '#111827', marginBottom: '0.5rem' }}>
           {id ? 'Editar Laudo' : 'Novo Laudo'}
         </h1>
-        <p style={{ color: '#6B7280', fontSize: '0.875rem' }}>Preencha os dados do laudo passo a passo</p>
+        <p style={{ color: '#6B7280', fontSize: '0.875rem' }}>
+          Preencha os dados do laudo passo a passo
+          {id && lastSaved && (
+            <span style={{ marginLeft: '0.5rem', color: '#10B981' }}>
+              • Salvo {new Date(lastSaved).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
+          {isSaving && (
+            <span style={{ marginLeft: '0.5rem', color: '#F59E0B' }}>
+              • Salvando...
+            </span>
+          )}
+        </p>
       </div>
 
       <StepIndicator steps={STEPS} currentStep={currentStep} />

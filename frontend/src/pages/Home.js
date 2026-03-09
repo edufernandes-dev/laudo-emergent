@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { FileText, Plus, Trash2, Eye, Calendar, Settings } from 'lucide-react';
+import { FileText, Plus, Trash2, Eye, Calendar, Settings, Download } from 'lucide-react';
 import { toast } from 'sonner';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -61,6 +61,27 @@ export default function Home() {
     } catch (error) {
       console.error('Erro ao gerar PDF:', error);
       toast.error('Erro ao gerar PDF');
+    }
+  };
+
+  const generateDOCX = async (id) => {
+    try {
+      const response = await axios.post(`${API}/laudos/${id}/generate-docx`, {}, {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `laudo_${id}.docx`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast.success('DOCX gerado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao gerar DOCX:', error);
+      toast.error('Erro ao gerar DOCX');
     }
   };
 
@@ -176,7 +197,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '0.5rem' }}>
                 <button
                   onClick={() => navigate(`/edit/${laudo.id}`)}
                   className='btn-outline'
@@ -194,6 +215,27 @@ export default function Home() {
                 >
                   <FileText size={16} />
                   PDF
+                </button>
+                <button
+                  onClick={() => generateDOCX(laudo.id)}
+                  style={{
+                    fontSize: '0.875rem',
+                    padding: '0.75rem',
+                    borderRadius: '0.5rem',
+                    backgroundColor: '#10B981',
+                    color: 'white',
+                    border: 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.25rem',
+                    fontWeight: '600'
+                  }}
+                  data-testid={`generate-docx-${laudo.id}`}
+                >
+                  <Download size={16} />
+                  Word
                 </button>
                 <button
                   onClick={() => deleteLaudo(laudo.id)}

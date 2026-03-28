@@ -272,7 +272,11 @@
         <p>{{ data_vistoria }}</p>
 
         <div style="margin-top: 3cm; text-align: center;">
+            {% if signature %}
+            <img src="data:image/png;base64,{{ signature }}" alt="Assinatura" style="max-width: 300px; height: auto; margin-bottom: 0.5cm;">
+            {% else %}
             <p>_____________________________________________</p>
+            {% endif %}
             <p><strong>{{ contratada.responsible_name }}</strong></p>
             <p>{{ contratada.crea }}</p>
         </div>

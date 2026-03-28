@@ -45,6 +45,7 @@ class LaudoCreate(BaseModel):
     localization_photos: List[PhotoItem] = []
     confrontantes: List[Confrontante] = []
     data_vistoria: str
+    signature: Optional[str] = None  # base64 image
 
 class Laudo(BaseModel):
     id: str
@@ -54,6 +55,7 @@ class Laudo(BaseModel):
     localization_photos: List[PhotoItem]
     confrontantes: List[Confrontante]
     data_vistoria: str
+    signature: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -65,6 +67,7 @@ class LaudoResponse(BaseModel):
     localization_photos: List[PhotoItem]
     confrontantes: List[Confrontante]
     data_vistoria: str
+    signature: Optional[str] = None
     created_at: str
     updated_at: str
 

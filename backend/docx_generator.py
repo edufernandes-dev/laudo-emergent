@@ -124,7 +124,20 @@ def generate_docx(laudo_data: dict, template_data: dict = None) -> bytes:
     
     doc.add_paragraph()
     doc.add_paragraph()
-    doc.add_paragraph('_' * 50)
+    
+    # Add signature if present
+    if laudo_data.get('signature'):
+        try:
+            signature_data = base64.b64decode(laudo_data.get('signature'))
+            signature_stream = BytesIO(signature_data)
+            signature_pic = doc.add_picture(signature_stream, width=Inches(3))
+            last_paragraph = doc.paragraphs[-1]
+            last_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        except Exception as e:
+            print(f"Error adding signature: {str(e)}")
+    else:
+        doc.add_paragraph('_' * 50)
+    
     signature = doc.add_paragraph(contratada.get('responsible_name', ''))
     signature.alignment = WD_ALIGN_PARAGRAPH.CENTER
     crea_p = doc.add_paragraph(contratada.get('crea', ''))

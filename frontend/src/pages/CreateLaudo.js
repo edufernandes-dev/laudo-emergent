@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { ArrowLeft, ArrowRight, Save, Camera, X, Check, Copy, Download, FileText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Save, Camera, X, Check, Copy, Download, FileText, Image, PenTool } from 'lucide-react';
 import { toast } from 'sonner';
 import StepIndicator from '@/components/StepIndicator';
 import PhotoUpload from '@/components/PhotoUpload';
+import PhotoGallery from '@/components/PhotoGallery';
+import SignaturePad from '@/components/SignaturePad';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -29,7 +31,8 @@ export default function CreateLaudo() {
     imovel_motivo: { address: '', tipologia: '', padrao_construtivo: '', situacao_atual: '', finalidade_obra: '' },
     localization_photos: [],
     confrontantes: [],
-    data_vistoria: new Date().toISOString().split('T')[0]
+    data_vistoria: new Date().toISOString().split('T')[0],
+    signature: null
   });
 
   const [numConfrontantes, setNumConfrontantes] = useState(1);
@@ -37,6 +40,8 @@ export default function CreateLaudo() {
   const [autoSaveTimeout, setAutoSaveTimeout] = useState(null);
   const [lastSaved, setLastSaved] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [showSignaturePad, setShowSignaturePad] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -627,6 +632,90 @@ export default function CreateLaudo() {
               Salve o laudo e gere os documentos finais
             </p>
 
+            {/* Galeria e Assinatura */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '2rem' }}>
+              <button
+                onClick={() => setShowGallery(true)}
+                style={{
+                  padding: '1rem',
+                  borderRadius: '0.5rem',
+                  border: '2px solid #2563EB',
+                  backgroundColor: 'white',
+                  color: '#2563EB',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem'
+                }}
+                data-testid='open-gallery-btn'
+              >
+                <Image size={20} />
+                Ver Galeria de Fotos
+              </button>
+
+              <button
+                onClick={() => setShowSignaturePad(true)}
+                style={{
+                  padding: '1rem',
+                  borderRadius: '0.5rem',
+                  border: formData.signature ? '2px solid #10B981' : '2px solid #6B7280',
+                  backgroundColor: formData.signature ? '#F0FDF4' : 'white',
+                  color: formData.signature ? '#10B981' : '#6B7280',
+                  cursor: 'pointer',
+                  fontWeight: '600',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '0.5rem'
+                }}
+                data-testid='add-signature-btn'
+              >
+                <PenTool size={20} />
+                {formData.signature ? '✓ Assinatura Adicionada' : 'Adicionar Assinatura (Opcional)'}
+              </button>
+            </div>
+
+            {formData.signature && (
+              <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
+                <p style={{ color: '#10B981', fontSize: '0.875rem', marginBottom: '0.5rem', fontWeight: '600' }}>
+                  Assinatura Digital Salva
+                </p>
+                <img
+                  src={`data:image/png;base64,${formData.signature}`}
+                  alt='Assinatura'
+                  style={{
+                    maxWidth: '300px',
+                    height: 'auto',
+                    border: '2px solid #E5E7EB',
+                    borderRadius: '0.5rem',
+                    padding: '0.5rem',
+                    backgroundColor: 'white',
+                    margin: '0 auto',
+                    display: 'block'
+                  }}
+                />
+                <button
+                  onClick={() => updateFormData('signature', null)}
+                  style={{
+                    marginTop: '0.5rem',
+                    padding: '0.5rem 1rem',
+                    borderRadius: '0.375rem',
+                    backgroundColor: '#DC2626',
+                    color: 'white',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '0.875rem',
+                    fontWeight: '600'
+                  }}
+                  data-testid='remove-signature-btn'
+                >
+                  Remover Assinatura
+                </button>
+              </div>
+            )}
+
             <div style={{ display: 'grid', gap: '1rem', maxWidth: '500px', margin: '0 auto' }}>
               <button
                 onClick={saveLaudo}
@@ -755,6 +844,35 @@ export default function CreateLaudo() {
             {saving ? 'Salvando...' : 'Salvar Progresso'}
           </button>
         </div>
+      )}
+
+      {/* Photo Gallery Modal */}
+      {showGallery && (
+        <PhotoGallery
+          photos={[
+            {
+              name: 'Fotos de Localização',
+              photos: formData.localization_photos
+            },
+            ...formData.confrontantes.map((conf, i) => ({
+              name: `Confrontante ${i + 1} - ${conf.name || 'Sem nome'}`,
+              photos: conf.photos || []
+            }))
+          ]}
+          onClose={() => setShowGallery(false)}
+        />
+      )}
+
+      {/* Signature Pad Modal */}
+      {showSignaturePad && (
+        <SignaturePad
+          onSave={(signatureBase64) => {
+            updateFormData('signature', signatureBase64);
+            setShowSignaturePad(false);
+            toast.success('Assinatura adicionada com sucesso!');
+          }}
+          onClose={() => setShowSignaturePad(false)}
+        />
       )}
     </div>
   );
